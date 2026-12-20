@@ -72,7 +72,7 @@ services:
 - Mount `/data` for config, state, and `secret.key`.
 - `PUID` / `PGID` (default `1000`) set the user the app runs as. The entrypoint chowns `/data` to match, so it works as root on Unraid too.
 - Inside the container the app listens on `0.0.0.0` (`HOST`), so port publishing controls who can reach it. Use `-p 127.0.0.1:8787:8787` to keep it on the host only.
-- On Unraid, the template lives in [wildfirebill-unraid/unraid-configs](https://github.com/wildfirebill-unraid/unraid-configs).
+- On Unraid, use the template at [wildfirebill-unraid/unraid-configs → `templates/usenet-wire.xml`](https://github.com/wildfirebill-unraid/unraid-configs/blob/main/templates/usenet-wire.xml).
 
 ## What it connects to
 
