@@ -1,0 +1,11 @@
+node_modules
+dist
+data
+coverage
+.git
+.github
+tests
+screenshots
+*.log
+.DS_Store
+README.md
