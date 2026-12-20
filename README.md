@@ -24,6 +24,8 @@ npm start
 
 Open [http://127.0.0.1:8787](http://127.0.0.1:8787). The server listens on `127.0.0.1` only and serves the built web UI.
 
+On Windows you can also run `start.bat`: it checks for Node.js, installs dependencies and builds the UI on first run, then starts the server.
+
 For development with hot reload:
 
 ```bash
