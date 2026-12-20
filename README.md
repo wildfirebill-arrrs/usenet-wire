@@ -1,5 +1,6 @@
 # Usenet Wire
 
+[![CI](https://github.com/wildfirebill-arrrs/usenet-wire/actions/workflows/ci.yml/badge.svg)](https://github.com/wildfirebill-arrrs/usenet-wire/actions/workflows/ci.yml)
 [![Node.js 22.12+](https://img.shields.io/badge/node-%E2%89%A522.12-5FA04E?logo=node.js&logoColor=white)](https://nodejs.org)
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue)](LICENSE)
 
