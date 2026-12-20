@@ -108,3 +108,7 @@ npm run build
 ```
 
 The tests use local mock servers and cover Newznab parsing, scheduler behavior, settings and release group filtering, feed grouping, live search, SABnzbd upload, NZBGet JSON-RPC, fallback sends, failure logging, secret redaction, and the Prowlarr flows.
+
+## AI Assistance Disclosure
+
+This project was developed with the assistance of AI coding tools (opencode running open-source models) for tasks such as code generation, review, refactoring, and documentation. All AI-generated code and content is human-reviewed before merging.
