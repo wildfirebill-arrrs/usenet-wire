@@ -40,6 +40,40 @@ Environment variables:
 | `HOST` | `127.0.0.1` | Address to bind |
 | `WIRE_DATA_DIR` | `./data` | Folder for config, state, and the encryption key |
 
+## Docker
+
+The image is built and published to GitHub Container Registry (`ghcr.io/wildfirebill-arrrs/usenet-wire`) on every push to `main` (`latest`, `sha-*`, and semver tags for `v*` releases):
+
+```bash
+docker run -d \
+  --name usenet-wire \
+  -p 8787:8787 \
+  -v /path/to/appdata:/data \
+  ghcr.io/wildfirebill-arrrs/usenet-wire:latest
+```
+
+Or with Compose:
+
+```yaml
+services:
+  usenet-wire:
+    image: ghcr.io/wildfirebill-arrrs/usenet-wire:latest
+    container_name: usenet-wire
+    ports:
+      - "8787:8787"
+    volumes:
+      - ./appdata:/data
+    environment:
+      PUID: 1000
+      PGID: 1000
+    restart: unless-stopped
+```
+
+- Mount `/data` for config, state, and `secret.key`.
+- `PUID` / `PGID` (default `1000`) set the user the app runs as. The entrypoint chowns `/data` to match, so it works as root on Unraid too.
+- Inside the container the app listens on `0.0.0.0` (`HOST`), so port publishing controls who can reach it. Use `-p 127.0.0.1:8787:8787` to keep it on the host only.
+- On Unraid, the template lives in [wildfirebill-unraid/unraid-configs](https://github.com/wildfirebill-unraid/unraid-configs).
+
 ## What it connects to
 
 | Service | Role | Credentials |
