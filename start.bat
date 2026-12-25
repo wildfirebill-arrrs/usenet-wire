@@ -4,21 +4,29 @@ pushd "%~dp0"
 
 title Usenet Wire
 
-where node >nul 2>nul
-if errorlevel 1 (
-    echo Node.js was not found. Install Node.js 22.12 or newer from https://nodejs.org
+set "NODE_EXE=C:\nvm4w\nodejs\node.exe"
+set "NPM_CMD=C:\nvm4w\nodejs\npm.cmd"
+
+if not exist "%NODE_EXE%" (
+    echo Node.js was not found at %NODE_EXE%
+    echo Install Node.js 22.12 or newer from https://nodejs.org
+    goto :fail
+)
+
+if not "%NPM_CMD%"=="" if not exist "%NPM_CMD%" (
+    echo npm.cmd was not found at %NPM_CMD%
     goto :fail
 )
 
 if not exist "node_modules\" (
     echo Installing dependencies...
-    call npm install --no-fund --no-audit
+    call "%NPM_CMD%" install --no-fund --no-audit
     if errorlevel 1 goto :fail
 )
 
 if not exist "dist\web\index.html" (
     echo Building the web UI...
-    call npm run build
+    call "%NPM_CMD%" run build
     if errorlevel 1 goto :fail
 )
 
@@ -31,7 +39,7 @@ echo   Open %_URL% in your browser.
 echo   Press Ctrl+C to stop the server.
 echo.
 
-call npm start
+call "%NPM_CMD%" start
 set "_CODE=%ERRORLEVEL%"
 
 popd
