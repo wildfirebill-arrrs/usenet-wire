@@ -1,5 +1,5 @@
 import { randomUUID } from 'node:crypto';
-import { existsSync, mkdirSync, readFileSync, renameSync, writeFileSync } from 'node:fs';
+import { existsSync, copyFileSync, mkdirSync, readFileSync, renameSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
 import { FEED_INTERVAL_MS } from '../shared/types';
 import type { HealthDto, IndexerKind, DownloaderType, RefreshTrigger, RefreshRunDto, ReleaseGroupMode, SendRecordDto, SendStatus, SendTransfer, SettingsDto } from '../shared/types';
@@ -180,7 +180,27 @@ export function makeId(): string {
   return randomUUID();
 }
 
+function isJsonValid(filePath: string): boolean {
+  if (!existsSync(filePath)) return false;
+  try {
+    const raw = readFileSync(filePath, 'utf8');
+    if (!raw.trim() || raw.includes('\u0000')) return false;
+    JSON.parse(raw);
+    return true;
+  } catch {
+    return false;
+  }
+}
+
 function writeJsonAtomic(filePath: string, data: unknown): void {
+  const backupPath = `${filePath}.bak`;
+  if (isJsonValid(filePath)) {
+    try {
+      copyFileSync(filePath, backupPath);
+    } catch {
+      // Best-effort backup; continue with write.
+    }
+  }
   const tmp = `${filePath}.${randomUUID()}.tmp`;
   writeFileSync(tmp, JSON.stringify(data, null, 2), 'utf8');
   renameSync(tmp, filePath);
@@ -210,8 +230,14 @@ export class DataStore {
   }
 
   private loadConfig(): AppConfig {
-    if (!existsSync(this.configPath)) return defaultConfig();
-    const raw = JSON.parse(readFileSync(this.configPath, 'utf8')) as Partial<AppConfig>;
+    const mainPath = this.configPath;
+    const backupPath = `${this.configPath}.bak`;
+    let targetPath = mainPath;
+    if (!isJsonValid(mainPath) && isJsonValid(backupPath)) {
+      targetPath = backupPath;
+    }
+    if (!existsSync(targetPath)) return defaultConfig();
+    const raw = JSON.parse(readFileSync(targetPath, 'utf8')) as Partial<AppConfig>;
     const base = defaultConfig();
     const config: AppConfig = {
       version: 1,
@@ -238,8 +264,14 @@ export class DataStore {
   }
 
   private loadState(): StoredState {
-    if (!existsSync(this.statePath)) return defaultState();
-    const raw = JSON.parse(readFileSync(this.statePath, 'utf8')) as Partial<StoredState>;
+    const mainPath = this.statePath;
+    const backupPath = `${this.statePath}.bak`;
+    let targetPath = mainPath;
+    if (!isJsonValid(mainPath) && isJsonValid(backupPath)) {
+      targetPath = backupPath;
+    }
+    if (!existsSync(targetPath)) return defaultState();
+    const raw = JSON.parse(readFileSync(targetPath, 'utf8')) as Partial<StoredState>;
     const state: StoredState = { ...defaultState(), ...raw, version: 1 };
     state.releases = (Array.isArray(raw.releases) ? raw.releases : []).map((release) => ({
       ...release,
